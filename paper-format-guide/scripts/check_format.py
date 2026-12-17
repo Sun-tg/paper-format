@@ -436,6 +436,38 @@ def main():
     check(not manual_code, '代码块均套用 afff2 样式，无手动边框与底纹段落',
           '疑似：' + '；'.join(manual_code[:3]))
 
+    # 列表：禁用圆点项目符号，改用编号段落
+    bullet_num_ids = set()
+    for an in numbering.findall(wt('abstractNum')):
+        for lvl in an.findall(wt('lvl')):
+            nf = child(lvl, 'numFmt')
+            if val(nf) == 'bullet':
+                bullet_num_ids.add(val(child(lvl, 'pStyle')))
+    bullet_numids = set()
+    for nm in numbering.findall(wt('num')):
+        an_ref = child(nm, 'abstractNumId')
+        for an in numbering.findall(wt('abstractNum')):
+            if val(an, 'abstractNumId') == val(an_ref):
+                if any(val(child(l, 'numFmt')) == 'bullet' for l in an.findall(wt('lvl'))):
+                    bullet_numids.add(val(nm, 'numId'))
+    bullet_styles = set(x for x in bullet_num_ids if x)
+
+    bullet_ps, bullet_manual = [], []
+    for p in paras:
+        if para_style(p) in bullet_styles:
+            bullet_ps.append(text_of(p).strip()[:16] or '空段')
+            continue
+        ppr_b = ppr_of(p)
+        numpr_b = child(ppr_b, 'numPr')
+        if numpr_b is not None and val(child(numpr_b, 'numId')) in bullet_numids:
+            bullet_ps.append(text_of(p).strip()[:16] or '空段')
+            continue
+        t = text_of(p).strip()
+        if t.startswith(('•', '·', '●', '▪', '◦')):
+            bullet_manual.append(t[:16])
+    check(not bullet_ps, '未使用圆点项目符号列表（样式或 bullet 自动编号）', '异常：' + '；'.join(bullet_ps[:3]))
+    check(not bullet_manual, '段首未手打圆点项目符号', '异常：' + '；'.join(bullet_manual[:3]))
+
     # 引用上标：单一文献、按出现顺序递增
     sup_runs = []
     for p in body.iter(wt('p')):
