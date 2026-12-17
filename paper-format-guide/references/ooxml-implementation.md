@@ -21,7 +21,7 @@
     <w:widowControl w:val="0"/>
     <w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/>
     <w:adjustRightInd w:val="0"/><w:snapToGrid w:val="0"/>
-    <w:spacing w:line="360" w:lineRule="auto"/>
+    <w:spacing w:line="400" w:lineRule="exact"/>
     <w:ind w:firstLineChars="200" w:firstLine="200"/>
     <w:jc w:val="both"/>
   </w:pPr>
@@ -65,6 +65,8 @@
 | `note` | 图表注释 | spacing before=0 after=120 line=240 auto；ind 0；jc=left | rFonts eastAsia=宋体 ascii/hAnsi/cs=Times New Roman；sz=18；szCs=18 |
 
 `frontheading`、`note`、`afff2` 为新增样式，`w:customStyle="1"`。
+
+Normal 为固定值 20 磅行距（`line=400 exact`）；表内 `ad`、题注 `afd`、图表注释 `note`、代码 `afff2`、页眉页脚等均显式设置单倍行距，不继承固定行距；公式段单独为 1.5 倍行距。正文若插入图片或行内大公式，应为所在段落单独设置 `lineRule="auto"`，避免被固定行距裁切。
 
 ### 2.4 其他样式
 

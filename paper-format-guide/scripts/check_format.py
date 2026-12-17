@@ -101,7 +101,7 @@ def main():
         ind = child(child(a2, 'pPr'), 'ind')
         jc = child(child(a2, 'pPr'), 'jc')
         sz = child(child(a2, 'rPr'), 'sz')
-        check(val(sp, 'line') == '360' and val(sp, 'lineRule') == 'auto', 'Normal 行距为 1.5 倍（line=360 auto）')
+        check(val(sp, 'line') == '400' and val(sp, 'lineRule') == 'exact', 'Normal 行距为固定值 20 磅（line=400 exact）')
         check(val(ind, 'firstLineChars') == '200', 'Normal 首行缩进 2 字符')
         check(val(jc) == 'both', 'Normal 两端对齐')
         check(val(sz) == '24', 'Normal 字号小四 12 pt')
