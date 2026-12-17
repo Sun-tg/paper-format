@@ -168,6 +168,7 @@ def main():
         check(child(ppr, 'pBdr') is not None and child(ppr, 'shd') is not None, '代码块有边框与底纹')
         check(val(child(ppr, 'shd'), 'fill') == 'F2F2F2', '代码底纹 F2F2F2')
         check(has_on(ppr, 'keepNext'), '代码块行 keepNext')
+        check(has_on(ppr, 'keepLines'), '代码样式段中不分页 keepLines')
         ind = child(ppr, 'ind')
         check(val(ind, 'firstLine') == '0' or val(ind, 'firstLineChars') == '0', '代码无首行缩进')
 
@@ -423,6 +424,18 @@ def main():
 
     check(len(code_blocks) >= 1, '存在代码块（连续 afff2 段落）')
     check(not split_bad, '代码块每行有效 keepNext，整块同页不拆分', '异常：' + '、'.join(split_bad[:5]))
+
+    codesplit_bad, codebr_bad = [], []
+    for blk in code_blocks:
+        for _, cp in blk:
+            if not effective_on(cp, 'keepLines'):
+                codesplit_bad.append('%d 行' % len(blk))
+                break
+        for _, cp in blk:
+            if list(cp.iter(wt('br'))) and any(x.get(wt('type')) in (None, 'textWrapping') for x in cp.iter(wt('br'))):
+                codebr_bad.append(text_of(cp).strip()[:20] or '空段')
+    check(not codesplit_bad, '代码段落有效 keepLines，段内不被分页切开', '异常：' + '、'.join(codesplit_bad[:3]))
+    check(not codebr_bad, '代码段内无软换行（每行独立成段）', '异常：' + '；'.join(codebr_bad[:3]))
     check(not title_bad, '代码题有效 keepNext 与代码块同页', '异常：' + '、'.join(title_bad[:3]))
     check(not tail_bad, '代码块后接代码说明或正文，不直接紧接章标题', '异常：' + '；'.join(tail_bad[:3]))
 

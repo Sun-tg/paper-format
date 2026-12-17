@@ -61,7 +61,7 @@
 | `frontheading` | 文前标题 | spacing before=240 after=120 line=240 auto；ind firstLineChars=0 firstLine=0；jc=center | rFonts eastAsia=黑体 ascii/hAnsi/cs=Times New Roman；b；bCs；sz=32 |
 | `afd` | 图片，代码，表标题 | keepNext；spacing before=60 after=120 line=240 auto；ind 0；jc=center | rFonts eastAsia=宋体 ascii/hAnsi/cs=Times New Roman；sz=18；无 b/bCs |
 | `afff1` | caption（图片） | keepNext；spacing before=120 after=60 line=240 auto；ind 0；jc=center | rFonts eastAsia=黑体 ascii/hAnsi/cs=Times New Roman；sz=21 |
-| `afff2` | 代码 | keepNext；pBdr top/left/bottom/right single sz=4 space=4 color=A6A6A6；shd fill=F2F2F2；spacing before=60 after=120 line=240 auto；ind firstLineChars=0 firstLine=0 | rFonts ascii= Courier New eastAsia=宋体 hAnsi=Courier New cs=Courier New；sz=21；szCs=21 |
+| `afff2` | 代码 | keepNext；keepLines；pBdr top/left/bottom/right single sz=4 space=4 color=A6A6A6；shd fill=F2F2F2；spacing before=60 after=120 line=240 auto；ind firstLineChars=0 firstLine=0 | rFonts ascii= Courier New eastAsia=宋体 hAnsi=Courier New cs=Courier New；sz=21；szCs=21 |
 | `note` | 图表注释 | spacing before=0 after=120 line=240 auto；ind 0；jc=left | rFonts eastAsia=宋体 ascii/hAnsi/cs=Times New Roman；sz=18；szCs=18 |
 
 `frontheading`、`note`、`afff2` 为新增样式，`w:customStyle="1"`。
@@ -221,10 +221,11 @@ Normal 为固定值 20 磅行距（`line=400 exact`）；表内 `ad`、题注 `a
 - 段落仅保留 `<w:pStyle w:val="afff2"/>`；删除直接 `w:ind`、直接 `w:pBdr`。
 - run 中删除直接 `w:rFonts`（尤其 `w:hint="eastAsia"`），字体完全继承 `afff2`。
 - 代码标题段落 `pStyle=afd`，删除其直接 `pBdr`。
-- 分页属性：`afff2` 与 `afd` 均带 `keepNext`，所有代码块无论行数都依靠样式继承保持整块同页，不得在代码行直接加入 `<w:keepNext w:val="0"/>`；代码块两侧出现空白时通过增删或调整代码前后的正文消除。
+- 分页属性：`afff2` 带 `keepNext` 与 `keepLines`，`afd` 带 `keepNext`；所有代码块无论行数都依靠样式继承保持整块同页并防止段内被切开，不得在代码行直接加入 `<w:keepNext w:val="0"/>`，也不得删除 `keepLines`；代码块两侧出现空白时通过增删或调整代码前后的正文消除。
+- 代码段内不得出现 `<w:br/>`：每行代码独立成段，新增代码行复制原代码段而非在段内插入软换行。
 - 代码块最后一行之后不得直接是下一章标题，应补齐代码说明或过渡正文。
 - 表格不加整表同页：不得为消除空白在单元格段落加 `keepNext`；跨页由 `tblHeader` 重复表头、`cantSplit` 防止行内拆分。
-- 用 LibreOffice/Word 转 PDF 核对：某页顶部只剩代码尾部且代码框无上边框，说明存在未套用 `afff2` 的手动代码段落或 `keepNext` 被直接 `<w:keepNext w:val="0"/>` 覆盖，需清理该直接覆盖；某页只有完整代码块且下方大片空白，保持代码整块同页，通过增删或调整代码前后的正文、代码说明消除空白。
+- 用 LibreOffice/Word 转 PDF 核对：某页顶部只剩代码尾部且代码框无上边框，或单个代码段被页边界从中间切开，说明存在未套用 `afff2` 的手动代码段落、`keepNext`/`keepLines` 被直接关闭或段内存在 `<w:br/>` 软换行，需清理直接覆盖并按每行独立段落拆分；某页只有完整代码块且下方大片空白，保持代码整块同页，通过增删或调整代码前后的正文、代码说明消除空白。
 
 ### 5.7 图注 / 表注
 
