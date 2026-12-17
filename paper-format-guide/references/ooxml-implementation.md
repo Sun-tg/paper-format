@@ -38,7 +38,6 @@
 <w:style w:type="paragraph" w:styleId="1">
   <w:name w:val="heading 1"/><w:basedOn w:val="a2"/><w:next w:val="a2"/>
   <w:pPr>
-    <w:pageBreakBefore/>
     <w:numPr><w:ilvl w:val="0"/><w:numId w:val="12"/></w:numPr>
     <w:spacing w:before="240" w:after="120" w:line="240" w:lineRule="auto"/>
     <w:ind w:firstLineChars="0" w:firstLine="0"/>
@@ -220,6 +219,10 @@
 - 段落仅保留 `<w:pStyle w:val="afff2"/>`；删除直接 `w:ind`、直接 `w:pBdr`。
 - run 中删除直接 `w:rFonts`（尤其 `w:hint="eastAsia"`），字体完全继承 `afff2`。
 - 代码标题段落 `pStyle=afd`，删除其直接 `pBdr`。
+- 分页属性：`afff2` 与 `afd` 均带 `keepNext`，所有代码块无论行数都依靠样式继承保持整块同页，不得在代码行直接加入 `<w:keepNext w:val="0"/>`；代码块两侧出现空白时通过增删或调整代码前后的正文消除。
+- 代码块最后一行之后不得直接是下一章标题，应补齐代码说明或过渡正文。
+- 表格不加整表同页：不得为消除空白在单元格段落加 `keepNext`；跨页由 `tblHeader` 重复表头、`cantSplit` 防止行内拆分。
+- 用 LibreOffice/Word 转 PDF 核对：某页顶部只剩代码尾部且代码框无上边框，说明存在未套用 `afff2` 的手动代码段落或 `keepNext` 被直接 `<w:keepNext w:val="0"/>` 覆盖，需清理该直接覆盖；某页只有完整代码块且下方大片空白，保持代码整块同页，通过增删或调整代码前后的正文、代码说明消除空白。
 
 ### 5.7 图注 / 表注
 
@@ -280,7 +283,7 @@
 ```
 
 - 其余行 `trPr` 仅有 `<w:cantSplit/>`。
-- 非末行所有单元格段落 `pPr` 加入 `<w:keepNext/>`。
+- 单元格段落不加入 `<w:keepNext/>`，表格允许跨页；表题 `afd` 的 `keepNext` 只使表题与表格首行同页。
 - 表格内全部 `w:sz`、`w:szCs` 设为 `21`。
 - 单元格边框保持原三线表设置：首行顶线 sz=12、首行底线 sz=4、末行底线 sz=12，其余无。
 

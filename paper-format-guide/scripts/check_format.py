@@ -131,7 +131,7 @@ def main():
               and val(child(numpr, 'ilvl')) == exp['ilvl'], '标题 %s 绑定 numId=12 ilvl=%s' % (sid, exp['ilvl']))
         check(val(child(ppr, 'outlineLvl')) == exp['outline'], '标题 %s 大纲级别' % sid)
         if sid == '1':
-            check(child(ppr, 'pageBreakBefore') is not None, '一级标题段前分页')
+            check(child(ppr, 'pageBreakBefore') is None, '一级标题不设段前分页')
 
     # 文前标题
     fh = style_by_id(styles, 'frontheading')
@@ -362,6 +362,80 @@ def main():
                 code_dirty += 1
     check(code_dirty == 0, '代码段落无直接缩进 / 边框 / 字体覆盖')
 
+    # 代码块分页与留白
+    def style_chain(sid):
+        out, seen = [], set()
+        while sid and sid not in seen:
+            seen.add(sid)
+            st = style_by_id(styles, sid)
+            if st is None:
+                break
+            out.append(st)
+            based = child(st, 'basedOn')
+            sid = val(based) if based is not None else None
+        return out
+
+    def effective_on(p, tag):
+        ppr = p.find(wt('pPr'))
+        d = child(ppr, tag) if ppr is not None else None
+        if d is not None:
+            return val(d) not in ('0', 'false', 'off')
+        for st in style_chain(para_style(p)):
+            stppr = child(st, 'pPr')
+            c = child(stppr, tag) if stppr is not None else None
+            if c is not None:
+                return val(c) not in ('0', 'false', 'off')
+        return False
+
+    body_blocks = [c for c in list(body) if c.tag in (wt('p'), wt('tbl'))]
+    code_blocks, cur_blk = [], []
+    for i, el in enumerate(body_blocks):
+        if el.tag == wt('p') and para_style(el) == 'afff2':
+            cur_blk.append((i, el))
+        elif cur_blk:
+            code_blocks.append(cur_blk)
+            cur_blk = []
+    if cur_blk:
+        code_blocks.append(cur_blk)
+
+    split_bad, title_bad, tail_bad = [], [], []
+    for blk in code_blocks:
+        lines = [p for _, p in blk]
+        n = len(lines)
+        start_i, last_i = blk[0][0], blk[-1][0]
+        prev_el = body_blocks[start_i - 1] if start_i > 0 else None
+        prev_is_title = (prev_el is not None and prev_el.tag == wt('p')
+                         and para_style(prev_el) == 'afd'
+                         and re.match(r'^代码\s*\d+-\d+', text_of(prev_el).strip()))
+        if prev_is_title and not effective_on(prev_el, 'keepNext'):
+            title_bad.append(text_of(prev_el).strip()[:14])
+        if any(not effective_on(p, 'keepNext') for p in lines):
+            split_bad.append('%d 行' % n)
+        nxt = body_blocks[last_i + 1] if last_i + 1 < len(body_blocks) else None
+        if nxt is None:
+            tail_bad.append('代码块位于文末')
+        elif nxt.tag != wt('p'):
+            tail_bad.append('代码块后紧接表格')
+        elif para_style(nxt) == '1' and re.match(r'^\d+\s', text_of(nxt).strip()):
+            tail_bad.append('代码块后直接紧接章标题')
+        elif not text_of(nxt).strip():
+            tail_bad.append('代码块后为空段')
+
+    check(len(code_blocks) >= 1, '存在代码块（连续 afff2 段落）')
+    check(not split_bad, '代码块每行有效 keepNext，整块同页不拆分', '异常：' + '、'.join(split_bad[:5]))
+    check(not title_bad, '代码题有效 keepNext 与代码块同页', '异常：' + '、'.join(title_bad[:3]))
+    check(not tail_bad, '代码块后接代码说明或正文，不直接紧接章标题', '异常：' + '；'.join(tail_bad[:3]))
+
+    manual_code = []
+    for p in paras:
+        if para_style(p) == 'afff2':
+            continue
+        ppr = ppr_of(p)
+        if child(ppr, 'pBdr') is not None and child(ppr, 'shd') is not None:
+            manual_code.append(text_of(p).strip()[:14] or '空段')
+    check(not manual_code, '代码块均套用 afff2 样式，无手动边框与底纹段落',
+          '疑似：' + '；'.join(manual_code[:3]))
+
     # 引用上标：单一文献、按出现顺序递增
     sup_runs = []
     for p in body.iter(wt('p')):
@@ -424,7 +498,7 @@ def main():
     # 表格
     tables = list(body.iter(wt('tbl')))
     check(len(tables) >= 1, '存在表格（%d 张）' % len(tables))
-    table_ok = {'grid': True, 'header': True, 'split': True, 'sz': True, 'layout': True}
+    table_ok = {'grid': True, 'header': True, 'split': True, 'sz': True, 'layout': True, 'allow_split': True}
     for tbl in tables:
         grid = [int(g.get(wt('w'))) for g in tbl.findall(wt('tblGrid') + '/' + wt('gridCol'))]
         if sum(grid) != 8787 or grid != [940, 1974, 2914, 2959]:
@@ -445,11 +519,15 @@ def main():
         for sz in tbl.iter(wt('szCs')):
             if val(sz) != '21':
                 table_ok['sz'] = False
+        for p in tbl.iter(wt('p')):
+            if child(child(p, 'pPr'), 'keepNext') is not None:
+                table_ok['allow_split'] = False
     check(table_ok['grid'], '表格列宽合计 8787（940/1974/2914/2959）')
     check(table_ok['layout'], '表格固定布局 tblLayout=fixed')
     check(table_ok['header'], '表首行重复标题行 tblHeader')
     check(table_ok['split'], '表格行禁止跨页 cantSplit')
     check(table_ok['sz'], '表内文字五号（sz=21）')
+    check(table_ok['allow_split'], '表格允许跨页：单元格段落不设 keepNext')
 
     # 正文引用占位（动态按实际对象校验）
     top_blocks = [c for c in list(body) if c.tag in (wt('p'), wt('tbl'))]
