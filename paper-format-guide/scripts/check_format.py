@@ -214,7 +214,7 @@ def main():
     # ---------- 分节 ----------
     sects = list(body.iter(wt('sectPr')))
     cover_count = 1 if args.kind == 'report' else 2
-    expect_sections = 7 if args.kind == 'report' else 8
+    expect_sections = 4 if args.kind == 'report' else 8
     check(len(sects) == expect_sections, '分节数量为 %d（实际 %d）' % (expect_sections, len(sects)))
 
     def margin_check(s, top, right, bottom, left, header, footer):
@@ -253,26 +253,26 @@ def main():
         cur = header_text(s, cur)
         eff.append(cur)
     if args.kind == 'report':
-        exp_h = ['', '摘要', 'Abstract', '目录', '【实验题目占位符】实验报告',
-                 '【实验题目占位符】实验报告', '【实验题目占位符】实验报告']
+        exp_h = ['', '摘要', '目录', '【实验题目占位符】实验报告']
     else:
         exp_h = ['', '', '摘要', 'Abstract', '目录', '内蒙古大学毕业论文',
                  '内蒙古大学毕业论文', '内蒙古大学毕业论文']
     check(eff == exp_h, '各节页眉文本顺序正确', '实际：' + str(eff))
 
     # 页码格式
-    if len(sects) >= cover_count + 4:
-        cn = sects[cover_count]
-        en = sects[cover_count + 1]
-        tocn = sects[cover_count + 2]
-        body_s = sects[cover_count + 3] if len(sects) > cover_count + 3 else None
-        cn_num = child(cn, 'pgNumType')
-        en_num = child(en, 'pgNumType')
-        toc_num = child(tocn, 'pgNumType')
-        check(val(cn_num, 'fmt') == 'lowerRoman' and val(cn_num, 'start') == '1', '中文摘要页码小写罗马数字从 i 开始')
-        check(val(en_num, 'fmt') == 'lowerRoman', '英文摘要页码延续小写罗马数字')
-        check(val(toc_num, 'fmt') == 'lowerRoman', '目录页码延续小写罗马数字')
-        check(body_s is not None and val(child(body_s, 'pgNumType'), 'start') == '1', '正文页码重新从 1 开始')
+    if args.kind == 'report' and len(sects) >= 4:
+        cn, tocn, body_s = sects[1], sects[2], sects[3]
+        check(val(child(cn, 'pgNumType'), 'fmt') == 'lowerRoman' and val(child(cn, 'pgNumType'), 'start') == '1',
+              '中文摘要页码小写罗马数字从 i 开始')
+        check(val(child(tocn, 'pgNumType'), 'fmt') == 'lowerRoman', '目录页码延续小写罗马数字')
+        check(val(child(body_s, 'pgNumType'), 'start') == '1', '正文页码重新从 1 开始')
+    if args.kind == 'thesis' and len(sects) >= 6:
+        cn, en, tocn, body_s = sects[2], sects[3], sects[4], sects[5]
+        check(val(child(cn, 'pgNumType'), 'fmt') == 'lowerRoman' and val(child(cn, 'pgNumType'), 'start') == '1',
+              '中文摘要页码小写罗马数字从 i 开始')
+        check(val(child(en, 'pgNumType'), 'fmt') == 'lowerRoman', '英文摘要页码延续小写罗马数字')
+        check(val(child(tocn, 'pgNumType'), 'fmt') == 'lowerRoman', '目录页码延续小写罗马数字')
+        check(val(child(body_s, 'pgNumType'), 'start') == '1', '正文页码重新从 1 开始')
 
     # ---------- 文档内容 ----------
     paras = list(body.iter(wt('p')))
@@ -316,17 +316,27 @@ def main():
                 manual_numbers.append(txt[:20])
     check(not manual_numbers, '正文标题未手打序号')
 
-    # 参考文献 / 致谢取消编号
-    for name in ('参考文献', '致谢'):
-        found = False
-        for p in paras:
-            if re.sub(r'\s+', '', text_of(p)) == name and para_style(p) == '1':
-                found = True
-                np = child(child(ppr_of(p), 'numPr'), 'numId')
-                check(val(np) == '0', name + '标题取消自动编号（numId=0）')
-                jc = child(ppr_of(p), 'jc')
-                check(val(jc) == 'center', name + '标题居中')
-        check(found, '存在' + name + '标题')
+    # 参考文献 / 致谢：毕业论文默认包含并取消编号；实验报告默认不包含
+    if args.kind == 'thesis':
+        for name in ('参考文献', '致谢'):
+            found = False
+            for p in paras:
+                if re.sub(r'\s+', '', text_of(p)) == name and para_style(p) == '1':
+                    found = True
+                    np = child(child(ppr_of(p), 'numPr'), 'numId')
+                    check(val(np) == '0', name + '标题取消自动编号（numId=0）')
+                    jc = child(ppr_of(p), 'jc')
+                    check(val(jc) == 'center', name + '标题居中')
+            check(found, '存在' + name + '标题')
+    else:
+        absent = []
+        for name in ('参考文献', '致谢'):
+            for p in paras:
+                if re.sub(r'\s+', '', text_of(p)) == name and para_style(p) == '1':
+                    absent.append(name)
+        check(not absent, '实验报告默认不含参考文献与致谢标题')
+        has_en = any(text_of(p).strip() == 'Abstract' or text_of(p).strip().startswith('Keywords:') for p in paras)
+        check(not has_en, '实验报告仅保留中文摘要，不含英文摘要与英文关键词')
 
     # 图 / 表 / 注释
     n_fig = sum(1 for p in paras if para_style(p) == 'afff1')
@@ -352,12 +362,32 @@ def main():
                 code_dirty += 1
     check(code_dirty == 0, '代码段落无直接缩进 / 边框 / 字体覆盖')
 
-    # 引用上标
-    sup = 0
-    for va in body.iter(wt('vertAlign')):
-        if val(va) == 'superscript':
-            sup += 1
-    check(sup >= 1, '正文引用 [1-3] 设为上标（%d 处）' % sup)
+    # 引用上标：单一文献、按出现顺序递增
+    sup_runs = []
+    for p in body.iter(wt('p')):
+        for r in p.iter(wt('r')):
+            va = child(child(r, 'rPr'), 'vertAlign')
+            if val(va) == 'superscript':
+                t = ''.join((x.text or '') for x in r.iter(wt('t'))).strip()
+                sup_runs.append(t)
+    if args.kind == 'thesis':
+        check(len(sup_runs) >= 1, '存在正文引用上标（%d 处）' % len(sup_runs))
+        bad = [t for t in sup_runs if not re.fullmatch(r'\[\d+\]', t)]
+        check(not bad, '每个引用位置仅标注一个上标文献（格式 [n]）',
+              '异常：' + '、'.join(bad[:5]))
+        nums = []
+        for t in sup_runs:
+            m = re.fullmatch(r'\[(\d+)\]', t)
+            if m:
+                nums.append(int(m.group(1)))
+        order_ok = all(nums[i] <= nums[i + 1] for i in range(len(nums) - 1))
+        check(order_ok, '正文引用上标编号按出现顺序从小到大排列',
+              '顺序为 %s；应重排文末参考文献顺序，不修改正文' % nums)
+        ref_count = sum(1 for p in paras if para_style(p) == 'a1')
+        check(bool(nums) and max(nums) <= ref_count,
+              '引用编号不超出参考文献条目数量（%d 条）' % ref_count)
+    else:
+        check(len(sup_runs) == 0, '实验报告不含参考文献引用上标')
 
     # 关键词加粗
     kw_ok = True
