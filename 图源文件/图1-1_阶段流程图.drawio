@@ -1,0 +1,19 @@
+<mxfile host="app.diagrams.net" agent="draw.io" version="32.8.8" type="device">
+  <diagram id="阶段流程图" name="阶段流程图">
+    <mxGraphModel dx="1200" dy="400" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="400" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="b1" value="阶段一&lt;br&gt;准备" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#BFD8EF;strokeColor=#2E6DA4;strokeWidth=3;fontColor=#1F2937;fontSize=28;fontFamily=Heiti SC;fontStyle=1;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1"><mxGeometry x="48" y="80" width="216" height="144" as="geometry"/></mxCell>
+        <mxCell id="b2" value="阶段二&lt;br&gt;设计" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#BFD8EF;strokeColor=#2E6DA4;strokeWidth=3;fontColor=#1F2937;fontSize=28;fontFamily=Heiti SC;fontStyle=1;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1"><mxGeometry x="344" y="80" width="216" height="144" as="geometry"/></mxCell>
+        <mxCell id="b3" value="阶段三&lt;br&gt;实施" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#BFD8EF;strokeColor=#2E6DA4;strokeWidth=3;fontColor=#1F2937;fontSize=28;fontFamily=Heiti SC;fontStyle=1;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1"><mxGeometry x="640" y="80" width="216" height="144" as="geometry"/></mxCell>
+        <mxCell id="b4" value="阶段四&lt;br&gt;分析" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#BFD8EF;strokeColor=#2E6DA4;strokeWidth=3;fontColor=#1F2937;fontSize=28;fontFamily=Heiti SC;fontStyle=1;align=center;verticalAlign=middle;spacing=4;" vertex="1" parent="1"><mxGeometry x="936" y="80" width="216" height="144" as="geometry"/></mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=3;startArrow=none;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="264" y="152.0" as="sourcePoint"/><mxPoint x="344" y="152.0" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=3;startArrow=none;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="560" y="152.0" as="sourcePoint"/><mxPoint x="640" y="152.0" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=3;startArrow=none;endArrow=block;endFill=1;endSize=10;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="856" y="152.0" as="sourcePoint"/><mxPoint x="936" y="152.0" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=4;startArrow=none;endArrow=block;endFill=1;endSize=11;dashed=1;dashPattern=8 6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1044.0" y="224" as="sourcePoint"/><mxPoint x="156.0" y="224" as="targetPoint"/><Array as="points"><mxPoint x="1044.0" y="272"/><mxPoint x="156.0" y="272"/></Array></mxGeometry></mxCell>
+        <mxCell id="v7" value="反馈优化（可选）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Heiti SC;fontSize=22;fontColor=#334155;fontStyle=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="512" y="282" width="176" height="28" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
